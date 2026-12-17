@@ -1,0 +1,172 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>示例：连锁口腔诊所客户管理 · 演示原型</title><style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
+body{background:#f3f4f6;color:#111827;font-size:14px}
+.layout{display:flex;min-height:100vh}
+.side{width:220px;background:#111827;color:#d1d5db;position:fixed;top:0;bottom:0;display:flex;flex-direction:column}
+.logo{padding:20px 18px;font-size:16px;font-weight:700;color:#fff;border-bottom:1px solid #1f2937}
+.logo small{display:block;font-weight:400;font-size:11px;color:#6b7280;margin-top:4px}
+.nav{flex:1;padding:12px 8px;overflow:auto}
+.nav a{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px;color:#9ca3af;text-decoration:none;cursor:pointer;margin-bottom:2px}
+.nav a:hover{background:#1f2937;color:#fff}
+.nav a.on{background:#4f46e5;color:#fff}
+.side .foot{padding:14px 18px;font-size:11px;color:#4b5563;border-top:1px solid #1f2937}
+.main{flex:1;margin-left:220px;display:flex;flex-direction:column;min-height:100vh}
+.top{height:56px;background:#fff;border-bottom:1px solid #e5e7eb;display:flex;align-items:center;padding:0 24px;gap:16px;position:sticky;top:0;z-index:5}
+.top h2{font-size:16px}
+.top .sp{flex:1}
+.avatar{width:32px;height:32px;border-radius:50%;background:#4f46e5;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px}
+.content{padding:24px;max-width:1200px;width:100%;margin:0 auto}
+.page{display:none}.page.on{display:block}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px}
+.card .k{font-size:12px;color:#6b7280}.card .v{font-size:26px;font-weight:700;margin:6px 0}
+.card .d{font-size:12px}.up{color:#059669}.down{color:#dc2626}
+.panel{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin-bottom:20px}
+.panel h3{font-size:15px;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:#6b7280;font-weight:500;padding:10px 12px;border-bottom:1px solid #e5e7eb;background:#f9fafb}
+td{padding:12px;border-bottom:1px solid #f3f4f6}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f9fafb}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px}
+.badge.blue{background:#dbeafe;color:#1d4ed8}.badge.green{background:#d1fae5;color:#047857}
+.badge.orange{background:#fef3c7;color:#b45309}.badge.red{background:#fee2e2;color:#b91c1c}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;border:1px solid #e5e7eb;background:#fff;cursor:pointer;font-size:13px}
+.btn.pri{background:#4f46e5;border-color:#4f46e5;color:#fff}
+.btn:hover{opacity:.88}
+.toolbar{display:flex;gap:10px;margin-bottom:16px;align-items:center}
+.toolbar input,.toolbar select{padding:8px 12px;border:1px solid #e5e7eb;border-radius:8px;font-size:13px;background:#fff}
+.toolbar input{width:240px}
+.toolbar .sp{flex:1}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field label{display:block;font-size:13px;color:#374151;margin-bottom:6px}
+.field label b{color:#dc2626}
+.field input,.field select,.field textarea{width:100%;padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:13px}
+.field textarea{min-height:88px;resize:vertical}
+.field.full{grid-column:1/-1}
+.desc{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:8px}
+.desc .it .k{font-size:12px;color:#6b7280}.desc .it .v{margin-top:4px;font-weight:500}
+.timeline{border-left:2px solid #e5e7eb;margin-left:6px;padding-left:18px}
+.timeline .ev{position:relative;padding-bottom:18px}
+.timeline .ev:before{content:'';position:absolute;left:-24px;top:4px;width:10px;height:10px;border-radius:50%;background:#4f46e5}
+.timeline .t{font-size:12px;color:#9ca3af}
+.bars{display:flex;align-items:flex-end;gap:14px;height:140px;padding-top:10px}
+.bars .b{flex:1;background:linear-gradient(180deg,#818cf8,#4f46e5);border-radius:6px 6px 0 0;position:relative}
+.bars .b span{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:11px;color:#6b7280}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 22px;border-radius:8px;font-size:13px;opacity:0;transition:.3s;z-index:99;pointer-events:none}
+.toast.show{opacity:1}
+.note{background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;padding:10px 14px;border-radius:8px;font-size:12px;margin-bottom:16px}
+.empty{text-align:center;color:#9ca3af;padding:40px 0}
+/* ------- mobile ------- */
+body.mob{background:linear-gradient(135deg,#312e81,#4f46e5);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+.phone{width:390px;height:800px;background:#f3f4f6;border-radius:44px;border:10px solid #111827;overflow:hidden;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.5);display:flex;flex-direction:column}
+.mhead{background:#fff;padding:16px 18px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #e5e7eb}
+.mhead .back{cursor:pointer;font-size:18px;color:#4f46e5;display:none}
+.mhead h2{font-size:16px;flex:1}
+.mbody{flex:1;overflow-y:auto;padding:16px}
+.tabbar{display:flex;background:#fff;border-top:1px solid #e5e7eb;padding:6px 0 14px}
+.tabbar a{flex:1;text-align:center;font-size:11px;color:#9ca3af;cursor:pointer;text-decoration:none}
+.tabbar a .ic{font-size:20px;display:block;margin-bottom:2px}
+.tabbar a.on{color:#4f46e5}
+.mcard{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;cursor:pointer;border:1px solid #eee}
+.mcard .r1{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.mcard .nm{font-weight:600}
+.mcard .meta{font-size:12px;color:#6b7280}
+.mstats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.mstats .card{padding:14px}.mstats .card .v{font-size:22px}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.quick a{background:#fff;border-radius:12px;padding:12px 4px;text-align:center;font-size:11px;color:#374151;cursor:pointer;text-decoration:none;border:1px solid #eee}
+.quick a .ic{font-size:22px;display:block;margin-bottom:4px}
+.msearch{width:100%;padding:10px 14px;border:1px solid #e5e7eb;border-radius:99px;font-size:13px;margin-bottom:12px;background:#fff}
+.mfab{position:absolute;right:18px;bottom:86px;width:52px;height:52px;border-radius:50%;background:#4f46e5;color:#fff;font-size:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 20px rgba(79,70,229,.4)}
+.mlist-item{display:flex;justify-content:space-between;padding:14px 4px;border-bottom:1px solid #f3f4f6;cursor:pointer}
+.phone .form-grid{grid-template-columns:1fr}
+.phone .desc{grid-template-columns:1fr 1fr}
+.phone .panel{padding:14px}
+.phone .toolbar{flex-wrap:wrap}
+@media(max-width:900px){.cards{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.desc{grid-template-columns:1fr 1fr}}
+</style></head>
+<body class="mob"><div class="phone">
+<div class="mhead"><span class="back" id="mback" onclick="go(HOME)">‹</span><h2 id="ptitle">工作台</h2><div class="avatar">张</div></div>
+<div class="mbody"><div class="page" id="p-home">
+<div class="note" style="margin:0 0 16px">🎯 本次演示重点验证：让老板一眼看到今天谁该回访、漏了哪些</div><div class="mstats"><div class="card"><div class="k">患者总数</div><div class="v">128</div><div class="d up">+12.5% 较上月</div></div><div class="card"><div class="k">本月新增</div><div class="v">47</div><div class="d up">+8.2% 较上月</div></div><div class="card"><div class="k">待处理</div><div class="v">48</div><div class="d up">-3.1% 较上月</div></div><div class="card"><div class="k">完成率</div><div class="v">38%</div><div class="d up">+5.4% 较上月</div></div></div>
+<div class="quick"><a onclick="go('f1')"><span class="ic">📄</span>客户档案管</a><a onclick="go('f2')"><span class="ic">📋</span>回访任务管</a><a onclick="go('f3')"><span class="ic">📊</span>门店业绩看</a><a onclick="go('f4')"><span class="ic">✏️</span>回访记录提</a></div>
+<div style="font-weight:600;margin:4px 0 10px">最新患者</div><div class="mcard" onclick="openDetail('NO-2026004','洁牙套餐 #1','已完成','green','赵敏','2026-12-11','¥1,000')"><div class="r1"><span class="nm">洁牙套餐 #1</span><span class="badge green">已完成</span></div><div class="meta">NO-2026004 · 赵敏 · 2026-12-11</div></div><div class="mcard" onclick="openDetail('NO-2026010','术后回访 #2','待处理','orange','陈杰','2026-12-15','¥1,200')"><div class="r1"><span class="nm">术后回访 #2</span><span class="badge orange">待处理</span></div><div class="meta">NO-2026010 · 陈杰 · 2026-12-15</div></div><div class="mcard" onclick="openDetail('NO-2026016','复诊预约 #3','待处理','orange','赵敏','2026-12-09','¥9,200')"><div class="r1"><span class="nm">复诊预约 #3</span><span class="badge orange">待处理</span></div><div class="meta">NO-2026016 · 赵敏 · 2026-12-09</div></div><div class="mcard" onclick="openDetail('NO-2026023','洁牙套餐 #4','已驳回','red','赵敏','2026-12-08','¥9,000')"><div class="r1"><span class="nm">洁牙套餐 #4</span><span class="badge red">已驳回</span></div><div class="meta">NO-2026023 · 赵敏 · 2026-12-08</div></div><div class="mcard" onclick="openDetail('NO-2026033','初诊建档 #5','待处理','orange','张伟','2026-12-17','¥200')"><div class="r1"><span class="nm">初诊建档 #5</span><span class="badge orange">待处理</span></div><div class="meta">NO-2026033 · 张伟 · 2026-12-17</div></div></div><div class="page" id="p-f1"><input class="msearch" placeholder="搜索患者" onkeydown="if(event.key==='Enter')fakeSearch(this)"><div class="mcard" onclick="openDetail('NO-2026004','洁牙套餐 #1','已完成','green','赵敏','2026-12-11','¥1,000')"><div class="r1"><span class="nm">洁牙套餐 #1</span><span class="badge green">已完成</span></div><div class="meta">NO-2026004 · 赵敏 · 2026-12-11</div></div><div class="mcard" onclick="openDetail('NO-2026010','术后回访 #2','待处理','orange','陈杰','2026-12-15','¥1,200')"><div class="r1"><span class="nm">术后回访 #2</span><span class="badge orange">待处理</span></div><div class="meta">NO-2026010 · 陈杰 · 2026-12-15</div></div><div class="mcard" onclick="openDetail('NO-2026016','复诊预约 #3','待处理','orange','赵敏','2026-12-09','¥9,200')"><div class="r1"><span class="nm">复诊预约 #3</span><span class="badge orange">待处理</span></div><div class="meta">NO-2026016 · 赵敏 · 2026-12-09</div></div><div class="mcard" onclick="openDetail('NO-2026023','洁牙套餐 #4','已驳回','red','赵敏','2026-12-08','¥9,000')"><div class="r1"><span class="nm">洁牙套餐 #4</span><span class="badge red">已驳回</span></div><div class="meta">NO-2026023 · 赵敏 · 2026-12-08</div></div><div class="mcard" onclick="openDetail('NO-2026033','初诊建档 #5','待处理','orange','张伟','2026-12-17','¥200')"><div class="r1"><span class="nm">初诊建档 #5</span><span class="badge orange">待处理</span></div><div class="meta">NO-2026033 · 张伟 · 2026-12-17</div></div><div class="mcard" onclick="openDetail('NO-2026038','洁牙套餐 #6','已完成','green','张伟','2026-12-16','¥2,600')"><div class="r1"><span class="nm">洁牙套餐 #6</span><span class="badge green">已完成</span></div><div class="meta">NO-2026038 · 张伟 · 2026-12-16</div></div><div class="mcard" onclick="openDetail('NO-2026044','术后回访 #7','已完成','green','刘洋','2026-12-08','¥7,100')"><div class="r1"><span class="nm">术后回访 #7</span><span class="badge green">已完成</span></div><div class="meta">NO-2026044 · 刘洋 · 2026-12-08</div></div><div class="mcard" onclick="openDetail('NO-2026055','洁牙套餐 #8','已驳回','red','刘洋','2026-12-08','¥9,700')"><div class="r1"><span class="nm">洁牙套餐 #8</span><span class="badge red">已驳回</span></div><div class="meta">NO-2026055 · 刘洋 · 2026-12-08</div></div></div><div class="page" id="p-f2"><input class="msearch" placeholder="搜索患者" onkeydown="if(event.key==='Enter')fakeSearch(this)"><div class="mcard" onclick="openDetail('NO-2026004','洁牙套餐 #1','已完成','green','赵敏','2026-12-11','¥1,000')"><div class="r1"><span class="nm">洁牙套餐 #1</span><span class="badge green">已完成</span></div><div class="meta">NO-2026004 · 赵敏 · 2026-12-11</div></div><div class="mcard" onclick="openDetail('NO-2026010','术后回访 #2','待处理','orange','陈杰','2026-12-15','¥1,200')"><div class="r1"><span class="nm">术后回访 #2</span><span class="badge orange">待处理</span></div><div class="meta">NO-2026010 · 陈杰 · 2026-12-15</div></div><div class="mcard" onclick="openDetail('NO-2026016','复诊预约 #3','待处理','orange','赵敏','2026-12-09','¥9,200')"><div class="r1"><span class="nm">复诊预约 #3</span><span class="badge orange">待处理</span></div><div class="meta">NO-2026016 · 赵敏 · 2026-12-09</div></div><div class="mcard" onclick="openDetail('NO-2026023','洁牙套餐 #4','已驳回','red','赵敏','2026-12-08','¥9,000')"><div class="r1"><span class="nm">洁牙套餐 #4</span><span class="badge red">已驳回</span></div><div class="meta">NO-2026023 · 赵敏 · 2026-12-08</div></div><div class="mcard" onclick="openDetail('NO-2026033','初诊建档 #5','待处理','orange','张伟','2026-12-17','¥200')"><div class="r1"><span class="nm">初诊建档 #5</span><span class="badge orange">待处理</span></div><div class="meta">NO-2026033 · 张伟 · 2026-12-17</div></div><div class="mcard" onclick="openDetail('NO-2026038','洁牙套餐 #6','已完成','green','张伟','2026-12-16','¥2,600')"><div class="r1"><span class="nm">洁牙套餐 #6</span><span class="badge green">已完成</span></div><div class="meta">NO-2026038 · 张伟 · 2026-12-16</div></div><div class="mcard" onclick="openDetail('NO-2026044','术后回访 #7','已完成','green','刘洋','2026-12-08','¥7,100')"><div class="r1"><span class="nm">术后回访 #7</span><span class="badge green">已完成</span></div><div class="meta">NO-2026044 · 刘洋 · 2026-12-08</div></div><div class="mcard" onclick="openDetail('NO-2026055','洁牙套餐 #8','已驳回','red','刘洋','2026-12-08','¥9,700')"><div class="r1"><span class="nm">洁牙套餐 #8</span><span class="badge red">已驳回</span></div><div class="meta">NO-2026055 · 刘洋 · 2026-12-08</div></div></div><div class="page" id="p-f3">
+<div class="note">📌 高光验证页：数据为演示用假数据，点击表格行可查看患者详情。</div>
+<div class="cards"><div class="card"><div class="k">患者总数</div><div class="v">128</div><div class="d up">+12.5% 较上月</div></div><div class="card"><div class="k">本月新增</div><div class="v">47</div><div class="d up">+8.2% 较上月</div></div><div class="card"><div class="k">待处理</div><div class="v">48</div><div class="d up">-3.1% 较上月</div></div><div class="card"><div class="k">完成率</div><div class="v">38%</div><div class="d up">+5.4% 较上月</div></div></div>
+<div class="grid2">
+<div class="panel"><h3>近 8 周趋势</h3><svg viewBox="0 0 420 110" style="width:100%;height:150px"><polyline points="0,90 60,70 120,78 180,45 240,55 300,25 360,32 420,10" fill="none" stroke="#4f46e5" stroke-width="3"/><polyline points="0,90 60,70 120,78 180,45 240,55 300,25 360,32 420,10 420,110 0,110" fill="rgba(79,70,229,.08)" stroke="none"/></svg></div>
+<div class="panel"><h3>本周分布</h3><div class="bars" style="margin-bottom:26px"><div class="b" style="height:55%"><span>周一</span></div><div class="b" style="height:80%"><span>周二</span></div><div class="b" style="height:40%"><span>周三</span></div><div class="b" style="height:95%"><span>周四</span></div><div class="b" style="height:70%"><span>周五</span></div><div class="b" style="height:60%"><span>周六</span></div><div class="b" style="height:88%"><span>周日</span></div></div></div>
+</div>
+<div class="panel"><h3>最新患者 <button class="btn pri" style="float:right" onclick="go('form')">＋ 新建</button></h3><table><thead><tr><th>编号</th><th>名称</th><th>负责人</th><th>状态</th><th>日期</th><th>金额/数量</th></tr></thead><tbody><tr onclick="openDetail('NO-2026004','洁牙套餐 #1','已完成','green','赵敏','2026-12-11','¥1,000')"><td>NO-2026004</td><td>洁牙套餐 #1</td><td>赵敏</td><td><span class='badge green'>已完成</span></td><td>2026-12-11</td><td>¥1,000</td></tr><tr onclick="openDetail('NO-2026010','术后回访 #2','待处理','orange','陈杰','2026-12-15','¥1,200')"><td>NO-2026010</td><td>术后回访 #2</td><td>陈杰</td><td><span class='badge orange'>待处理</span></td><td>2026-12-15</td><td>¥1,200</td></tr><tr onclick="openDetail('NO-2026016','复诊预约 #3','待处理','orange','赵敏','2026-12-09','¥9,200')"><td>NO-2026016</td><td>复诊预约 #3</td><td>赵敏</td><td><span class='badge orange'>待处理</span></td><td>2026-12-09</td><td>¥9,200</td></tr><tr onclick="openDetail('NO-2026023','洁牙套餐 #4','已驳回','red','赵敏','2026-12-08','¥9,000')"><td>NO-2026023</td><td>洁牙套餐 #4</td><td>赵敏</td><td><span class='badge red'>已驳回</span></td><td>2026-12-08</td><td>¥9,000</td></tr><tr onclick="openDetail('NO-2026033','初诊建档 #5','待处理','orange','张伟','2026-12-17','¥200')"><td>NO-2026033</td><td>初诊建档 #5</td><td>张伟</td><td><span class='badge orange'>待处理</span></td><td>2026-12-17</td><td>¥200</td></tr></tbody></table></div>
+</div><div class="page" id="p-f4">
+<div class="panel"><h3>新建患者</h3>
+<div class="form-grid">
+<div class="field"><label><b>*</b> 患者名称</label><input placeholder="请输入名称"></div>
+<div class="field"><label><b>*</b> 类型</label><select><option>常规</option><option>加急</option><option>批量</option></select></div>
+<div class="field"><label><b>*</b> 负责人</label><select><option>张伟</option><option>李娜</option><option>王强</option><option>赵敏</option><option>陈杰</option><option>刘洋</option></select></div>
+<div class="field"><label>日期</label><input type="date" value="2026-12-17"></div>
+<div class="field"><label>金额/数量</label><input placeholder="如 12000"></div>
+<div class="field"><label>附件</label><input type="file"></div>
+<div class="field full"><label>备注说明</label><textarea placeholder="补充背景信息、特殊要求等"></textarea></div>
+</div>
+<div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end">
+<button class="btn" onclick="go('f1')">取消</button>
+<button class="btn pri" onclick="submitForm('f1')">提交</button></div>
+</div></div><div class="page" id="p-form">
+<div class="panel"><h3>新建患者</h3>
+<div class="form-grid">
+<div class="field"><label><b>*</b> 患者名称</label><input placeholder="请输入名称"></div>
+<div class="field"><label><b>*</b> 类型</label><select><option>常规</option><option>加急</option><option>批量</option></select></div>
+<div class="field"><label><b>*</b> 负责人</label><select><option>张伟</option><option>李娜</option><option>王强</option><option>赵敏</option><option>陈杰</option><option>刘洋</option></select></div>
+<div class="field"><label>日期</label><input type="date" value="2026-12-17"></div>
+<div class="field"><label>金额/数量</label><input placeholder="如 12000"></div>
+<div class="field"><label>附件</label><input type="file"></div>
+<div class="field full"><label>备注说明</label><textarea placeholder="补充背景信息、特殊要求等"></textarea></div>
+</div>
+<div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end">
+<button class="btn" onclick="go('f1')">取消</button>
+<button class="btn pri" onclick="submitForm('f1')">提交</button></div>
+</div></div><div class="page" id="p-detail">
+<div class="toolbar"><button class="btn" onclick="go('f1')">← 返回列表</button><div class="sp"></div>
+<button class="btn" onclick="toast('已发送提醒（演示）')">提醒</button>
+<button class="btn pri" onclick="go('form')">编辑</button></div>
+<div class="panel"><div id="detail-body"></div>
+<h3 style="margin:18px 0 12px">流转记录</h3><div class="timeline"><div class="ev"><div>创建记录</div><div class="t">张伟 · 12-14 09:30</div></div><div class="ev"><div>提交审核</div><div class="t">张伟 · 12-14 10:02</div></div><div class="ev"><div>审核通过</div><div class="t">李娜 · 12-15 14:20</div></div><div class="ev"><div>执行中</div><div class="t">系统 · 12-16 08:00</div></div></div></div>
+</div><div class="page" id="p-me">
+<div class="mcard" style="display:flex;gap:12px;align-items:center;cursor:default">
+<div class="avatar" style="width:48px;height:48px;font-size:18px">张</div>
+<div><div style="font-weight:700;font-size:16px">张伟</div><div class="meta">门店店长 · 华东一区</div></div></div>
+<div class="mcard" style="cursor:default;padding:0 14px"><div class="mlist-item" onclick="toast('演示原型')"><span>个人资料</span><span style="color:#9ca3af">›</span></div><div class="mlist-item" onclick="toast('演示原型')"><span>消息通知</span><span style="color:#9ca3af">›</span></div><div class="mlist-item" onclick="toast('演示原型')"><span>权限与安全</span><span style="color:#9ca3af">›</span></div><div class="mlist-item" onclick="toast('演示原型')"><span>关于本演示</span><span style="color:#9ca3af">›</span></div></div></div></div>
+<div class="mfab" onclick="go('form')">＋</div>
+<div class="tabbar"><a data-nav="home" onclick="go('home')"><span class="ic">📊</span>工作台</a><a data-nav="f1" onclick="go('f1')"><span class="ic">📄</span>客户档案</a><a data-nav="f2" onclick="go('f2')"><span class="ic">📋</span>回访任务</a><a data-nav="me" onclick="go('me')"><span class="ic">👤</span>我的</a></div></div>
+<div class="toast" id="toast"></div>
+<script>var TITLES={"f1": "客户档案管理", "f2": "回访任务管理", "f3": "门店业绩看板", "f4": "回访记录提交", "home": "工作台", "form": "新建患者", "detail": "患者详情", "me": "我的"};var TAB_IDS=["home", "f1", "f2", "me"];var HOME='home';
+function go(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  var el=document.getElementById('p-'+id); if(el)el.classList.add('on');
+  document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===id));
+  var t=document.getElementById('ptitle'); if(t&&TITLES[id])t.textContent=TITLES[id];
+  var back=document.getElementById('mback');
+  if(back)back.style.display=TAB_IDS.indexOf(id)>=0?'none':'block';
+  var cur=document.querySelector('.page.on'); if(cur)cur.scrollTop=0;
+  var mb=document.querySelector('.mbody'); if(mb)mb.scrollTop=0;
+}
+function toast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
+function submitForm(listId){toast('✓ 提交成功（演示数据，不会真实保存）');setTimeout(()=>go(listId),600);}
+function openDetail(code,name,status,color,owner,date,amount){
+  var d=document.getElementById('detail-body');
+  if(d){d.innerHTML='<div class="desc">'
+   +'<div class="it"><div class="k">编号</div><div class="v">'+code+'</div></div>'
+   +'<div class="it"><div class="k">状态</div><div class="v"><span class="badge '+color+'">'+status+'</span></div></div>'
+   +'<div class="it"><div class="k">负责人</div><div class="v">'+owner+'</div></div>'
+   +'<div class="it"><div class="k">日期</div><div class="v">'+date+'</div></div>'
+   +'<div class="it"><div class="k">金额/数量</div><div class="v">'+amount+'</div></div>'
+   +'<div class="it"><div class="k">来源</div><div class="v">手工录入</div></div></div>'
+   +'<h3 style="margin:18px 0 12px">'+name+'</h3>';}
+  go('detail');
+}
+function fakeSearch(inp){toast('演示原型：搜索仅作展示');}
+go(HOME);</script></html>

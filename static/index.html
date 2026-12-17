@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PM Demo Studio · 需求到 Demo 工作站</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">🧭 PM Demo Studio<small>需求 → Demo 全流程工作站</small></div>
+    <div class="proj-box">
+      <select id="projSelect" onchange="App.switchProject(this.value)"></select>
+      <button class="btn small" onclick="App.newProject()">＋ 新项目</button>
+    </div>
+    <nav id="nav">
+      <a data-tab="interview" class="on" onclick="App.tab('interview')">① 结构化访谈</a>
+      <a data-tab="prd" onclick="App.tab('prd')">② 需求与 PRD</a>
+      <a data-tab="demo" onclick="App.tab('demo')">③ Demo 生成</a>
+      <a data-tab="loop" onclick="App.tab('loop')">④ 反馈与版本</a>
+      <a data-tab="settings" onclick="App.tab('settings')">⚙ 模型设置</a>
+    </nav>
+    <div class="side-foot" id="llmBadge">规则模板模式</div>
+  </aside>
+
+  <main class="main">
+    <!-- 访谈 -->
+    <section id="tab-interview" class="tab on">
+      <header class="head">
+        <div><h1>结构化访谈</h1><p class="sub" id="projMeta">—</p></div>
+        <div class="head-actions">
+          <button class="btn" onclick="App.toggleImport()">📋 粘贴访谈纪要</button>
+          <button class="btn" onclick="App.editProject()">项目设置</button>
+        </div>
+      </header>
+      <div id="importBox" class="panel hide">
+        <h3>从访谈纪要自动抽取（填入内容为草稿，需逐条确认）</h3>
+        <textarea id="transcript" rows="6" placeholder="粘贴客户访谈记录、会议纪要、微信聊天整理稿……"></textarea>
+        <div class="row-end"><button class="btn pri" onclick="App.extract()">开始抽取</button></div>
+        <p class="hint" id="extractResult"></p>
+      </div>
+      <div class="dash panel" id="dash"></div>
+      <div id="questionArea"></div>
+    </section>
+
+    <!-- PRD -->
+    <section id="tab-prd" class="tab">
+      <header class="head">
+        <div><h1>需求合成与 PRD</h1><p class="sub">功能拆解 · 用户故事 · MoSCoW 优先级 · 边界检查清单</p></div>
+        <div class="head-actions">
+          <button class="btn pri" onclick="App.synthesize()">⚡ 合成需求 / 刷新 PRD</button>
+          <button class="btn" onclick="App.downloadPrd()">⬇ 导出 PRD.md</button>
+        </div>
+      </header>
+      <div class="panel">
+        <h3>功能清单（可编辑类型与优先级，编辑后再点「刷新 PRD」生效）</h3>
+        <table class="ftable"><thead><tr><th>编号</th><th>功能</th><th>页面类型</th><th>优先级</th><th>用户故事</th></tr></thead>
+        <tbody id="featureBody"><tr><td colspan="5" class="empty">先在访谈中回答「期望能力」，再点击右上角「合成需求」</td></tr></tbody></table>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h3>PRD 预览</h3><pre class="prd" id="prdView">尚未生成</pre></div>
+        <div class="panel"><h3>PM 自检提醒</h3><div id="pmHints"></div></div>
+      </div>
+    </section>
+
+    <!-- Demo -->
+    <section id="tab-demo" class="tab">
+      <header class="head">
+        <div><h1>Demo 生成</h1><p class="sub">生成可点击 HTML 原型，单文件即可发给需求方</p></div>
+        <div class="head-actions">
+          <input id="genNote" class="inp" placeholder="本次迭代要求（可选），如：突出审批流" style="width:260px">
+          <button class="btn pri" onclick="App.generate()">🚀 生成 Demo</button>
+        </div>
+      </header>
+      <div class="panel" id="demoGate"></div>
+      <div class="panel demo-panel">
+        <div class="demo-bar">
+          <span id="demoVerInfo">尚未生成 demo</span>
+          <div class="sp"></div>
+          <button class="btn small" onclick="App.openPreview()">↗ 新窗口打开</button>
+          <button class="btn small" onclick="App.downloadDemo()">⬇ 下载单文件发给需求方</button>
+        </div>
+        <iframe id="demoFrame" title="demo 预览"></iframe>
+      </div>
+    </section>
+
+    <!-- 反馈闭环 -->
+    <section id="tab-loop" class="tab">
+      <header class="head"><div><h1>反馈与版本</h1><p class="sub">需求方反馈 → 记录 → 带着反馈重新生成 → 版本对比</p></div></header>
+      <div class="grid2">
+        <div class="panel">
+          <h3>记录需求方反馈</h3>
+          <textarea id="fbText" rows="3" placeholder="如：老板觉得看板不错，但希望列表能按门店筛选；审批要加驳回原因……"></textarea>
+          <div class="row-end">
+            <button class="btn" onclick="App.addFeedback()">＋ 记录</button>
+            <button class="btn pri" onclick="App.iterate()">🔁 带未处理反馈重新生成</button>
+          </div>
+          <div id="fbList"></div>
+        </div>
+        <div class="panel"><h3>版本历史</h3><div id="verList"></div></div>
+      </div>
+    </section>
+
+    <!-- 设置 -->
+    <section id="tab-settings" class="tab">
+      <header class="head"><div><h1>模型设置（可选）</h1><p class="sub">不配置也能用规则模板；配置 OpenAI 兼容接口后，抽取 / 生成质量大幅提升</p></div></header>
+      <div class="panel" style="max-width:640px">
+        <label class="fld"><span>启用大模型</span><input type="checkbox" id="setEnabled"></label>
+        <label class="fld"><span>接口地址 Base URL</span><input id="setBase" class="inp" placeholder="如 https://ark.cn-beijing.volces.com/api/v3 或 https://api.openai.com/v1"></label>
+        <label class="fld"><span>API Key</span><input id="setKey" class="inp" type="password" placeholder="留空表示不修改；当前：未设置"></label>
+        <label class="fld"><span>模型名称</span><input id="setModel" class="inp" placeholder="如 doubao-seed-1-6-250615 / gpt-4o / deepseek-chat"></label>
+        <div class="row-end">
+          <button class="btn" onclick="App.testLLM()">测试连接</button>
+          <button class="btn pri" onclick="App.saveSettings()">保存</button>
+        </div>
+        <p class="hint" id="setMsg">Key 只保存在你本机 data/settings.json 中，不会上传到任何第三方（除你填写的模型接口本身）。</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 新建/编辑项目弹窗 -->
+<div class="mask hide" id="projModal">
+  <div class="modal">
+    <h3 id="pmTitle">新建项目</h3>
+    <label class="fld"><span>项目名称</span><input id="pmName" class="inp" placeholder="如：连锁口腔诊所客户管理系统"></label>
+    <label class="fld"><span>客户 / 业务方</span><input id="pmClient" class="inp" placeholder="如：某某口腔连锁"></label>
+    <label class="fld"><span>Demo 形态</span>
+      <select id="pmPlatform" class="inp"><option value="web">Web 端（管理后台 / SaaS）</option><option value="mobile">移动端（App / 小程序 / H5）</option></select>
+    </label>
+    <div class="row-end">
+      <button class="btn danger hide" id="pmDelete" onclick="App.deleteProject()">删除项目</button>
+      <div class="sp"></div>
+      <button class="btn" onclick="App.closeModal()">取消</button>
+      <button class="btn pri" onclick="App.saveProject()">保存</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>

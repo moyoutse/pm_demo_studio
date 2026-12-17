@@ -1,0 +1,18 @@
+# 用户数据：访谈记录、生成的 demo、模型 API Key —— 绝不提交
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 系统与编辑器
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# 日志
+*.log
